@@ -12,8 +12,9 @@
 - [ ] Notifications for doctor and patient
 - [ ] AI patient health summary on the patient record
 - [ ] Prescription timing (frequency, food timing), daily timetable and reminders with sleep-aware settings
-- [ ] Food scanner with LogMeal (waits on the LogMeal key) and nutrition dashboard
+- [ ] Food scanner (built-in AI reads the photo, user chose this over LogMeal) and nutrition dashboard
+- [ ] Eye icon to show the password while typing
 - [ ] Weekly AI report with PDF for patient and doctor
-- [ ] Patient and doctor AI assistants
+- [ ] Patient and doctor AI assistants, with chats saved in the account
 - [ ] Consent and change history
 - [ ] Full flow tested in the running app
