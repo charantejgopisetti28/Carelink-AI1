@@ -45,7 +45,7 @@ Test all important workflows and fix errors before declaring the project complet
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://careplan-compass.lovable.app
+**Live app**: https://carepath-compass-insights.lovable.app/
 
 ## Build with Lovable
 
