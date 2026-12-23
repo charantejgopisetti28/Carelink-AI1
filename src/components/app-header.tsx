@@ -32,12 +32,6 @@ export function AppHeader({ role, email, userId }: { role: "doctor" | "patient" 
               <Link to="/doctor" className={navClass} activeOptions={{ exact: true }}>
                 Patients
               </Link>
-              <Link to="/doctor/appointments" className={navClass}>
-                Appointments
-              </Link>
-              <Link to="/doctor/assistant" className={navClass}>
-                Assistant
-              </Link>
             </>
           ) : role === "none" ? null : (
             <>
@@ -47,20 +41,11 @@ export function AppHeader({ role, email, userId }: { role: "doctor" | "patient" 
               <Link to="/patient/logs" className={navClass}>
                 Symptoms &amp; meals
               </Link>
-              <Link to="/patient/nutrition" className={navClass}>
-                Nutrition
-              </Link>
               <Link to="/patient/vitals" className={navClass}>
                 Measurements
               </Link>
               <Link to="/patient/appointments" className={navClass}>
                 Appointments
-              </Link>
-              <Link to="/patient/reports" className={navClass}>
-                Weekly reports
-              </Link>
-              <Link to="/patient/assistant" className={navClass}>
-                Assistant
               </Link>
               <Link to="/patient/settings" className={navClass}>
                 Settings

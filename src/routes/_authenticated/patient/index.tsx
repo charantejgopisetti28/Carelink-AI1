@@ -121,7 +121,7 @@ function PatientToday() {
                       <Badge variant="secondary">Logged</Badge>
                     ) : (
                       <Button asChild size="sm" variant="outline">
-                        <Link to="/patient/nutrition">Log meal</Link>
+                        <Link to="/patient/logs">Log meal</Link>
                       </Button>
                     ))}
                 </li>

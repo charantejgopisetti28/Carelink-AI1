@@ -86,7 +86,7 @@ export function ReminderWatcher({ patientId, userId, settings }: { patientId: st
       fresh = true;
       toast.info(`Time for ${item.title.toLowerCase()} (${item.time})`, {
         description: "Log it once you have eaten.",
-        action: { label: "Log meal", onClick: () => void navigate({ to: "/patient/nutrition" }) },
+        action: { label: "Log meal", onClick: () => void navigate({ to: "/patient/logs" }) },
       });
     }
     if (fresh && settings.sound) beep();
