@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { PasswordInput } from "@/components/password-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -153,7 +154,7 @@ export function RegisterPatientDialog({ children }: { children: ReactNode }) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="password">Temporary password</Label>
-              <Input id="password" name="password" type="text" required minLength={8} maxLength={72} autoComplete="off" />
+              <PasswordInput id="password" name="password" required minLength={8} maxLength={72} autoComplete="off" />
             </div>
           </div>
           <PatientFields />

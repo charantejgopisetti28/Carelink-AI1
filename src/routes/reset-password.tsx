@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/password-input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -81,11 +81,11 @@ function ResetPasswordPage() {
             <form onSubmit={(e) => void onSubmit(e)} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="password">New password</Label>
-                <Input id="password" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />
+                <PasswordInput id="password" name="password" autoComplete="new-password" required minLength={8} maxLength={72} />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="confirm">Repeat new password</Label>
-                <Input id="confirm" name="confirm" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />
+                <PasswordInput id="confirm" name="confirm" autoComplete="new-password" required minLength={8} maxLength={72} />
               </div>
               <Button type="submit" className="w-full" disabled={busy}>
                 {busy ? "Saving…" : "Save password"}
@@ -93,9 +93,7 @@ function ResetPasswordPage() {
             </form>
           ) : (
             <Button asChild variant="outline" className="w-full">
-              <Link to="/auth" search={{ mode: "forgot" }}>
-                Request a new link
-              </Link>
+              <Link to="/auth">Request a new link</Link>
             </Button>
           )}
         </CardContent>

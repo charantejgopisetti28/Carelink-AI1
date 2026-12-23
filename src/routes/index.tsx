@@ -40,9 +40,14 @@ function Index() {
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
           <Brand compact />
-          <Button asChild size="sm">
-            <Link to="/auth">Sign in</Link>
-          </Button>
+          <div className="flex gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link to="/auth/patient">Patient sign-in</Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link to="/auth/doctor">Doctor sign-in</Link>
+            </Button>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-12">
@@ -53,10 +58,13 @@ function Index() {
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button asChild size="lg">
-            <Link to="/auth">Sign in</Link>
+            <Link to="/auth/doctor">Doctor sign-in</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link to="/auth" search={{ mode: "signup" }}>
+            <Link to="/auth/patient">Patient sign-in</Link>
+          </Button>
+          <Button asChild size="lg" variant="ghost">
+            <Link to="/auth/doctor" search={{ mode: "signup" }}>
               Create a doctor account
             </Link>
           </Button>

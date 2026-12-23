@@ -83,3 +83,16 @@ export const auditLogQuery = (patientId: string) =>
       return data;
     },
   });
+
+/** The signed-in user's saved assistant chat: one per patient for a doctor (or a general one), one for a patient. */
+export const assistantMessagesQuery = (userId: string, scopePatientId: string | null) =>
+  queryOptions({
+    queryKey: ["assistant", userId, scopePatientId],
+    queryFn: async () => {
+      let q = supabase.from("assistant_messages").select("id, role, content, created_at").eq("user_id", userId);
+      q = scopePatientId ? q.eq("scope_patient_id", scopePatientId) : q.is("scope_patient_id", null);
+      const { data, error } = await q.order("created_at", { ascending: false }).order("id").limit(200);
+      if (error) throw new Error(error.message);
+      return data.reverse();
+    },
+  });

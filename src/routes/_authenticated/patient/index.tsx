@@ -1,21 +1,24 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { BedDouble, Pill, Sunrise, Utensils } from "lucide-react";
 import { CarePlanCard } from "@/components/care-plan-summary";
 import { RouteError, RouteNotFound, RoutePending } from "@/components/route-states";
 import { DoseBadge } from "@/components/status-badges";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { WeightCard } from "@/components/weight-card";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { supabase } from "@/integrations/supabase/client";
-import { formatDate, todayStr } from "@/lib/dates";
-import { dosesForDate, type DoseStatus, type DueDose } from "@/lib/doses";
+import { useSetDose } from "@/hooks/use-set-dose";
+import { formatDate, hhmm, todayStr } from "@/lib/dates";
+import { dosesForDate, type DoseStatus } from "@/lib/doses";
+import { patientSettingsQuery } from "@/lib/extra-queries";
 import { activePlan } from "@/lib/patient-data";
 import { myPatientQuery, patientBundleQuery, weightHistoryQuery } from "@/lib/queries";
 import { pageMeta } from "@/lib/seo";
+import { DEFAULT_SETTINGS, buildTimetable, upcomingDoses } from "@/lib/timetable";
 
 export const Route = createFileRoute("/_authenticated/patient/")({
-  head: () => pageMeta("Today", "Your care plan and today's doses to mark as taken, delayed or missed."),
+  head: () => pageMeta("Today", "Your timetable for today: medicines, meals and sleep, with each dose to mark as taken, delayed or missed."),
   loader: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(myPatientQuery());
     await Promise.all([
@@ -35,39 +38,20 @@ const CHOICES: { status: DoseStatus; label: string }[] = [
   { status: "missed", label: "Missed" },
 ];
 
+const ICON = { wake: Sunrise, sleep: BedDouble, meal: Utensils, dose: Pill } as const;
+
 function PatientToday() {
   const { data: me } = useSuspenseQuery(myPatientQuery());
   const { data: bundle } = useSuspenseQuery(patientBundleQuery(me.id));
-  const queryClient = useQueryClient();
+  const { data: saved } = useSuspenseQuery(patientSettingsQuery(me.id));
+  const settings = { ...DEFAULT_SETTINGS, ...saved };
   const today = todayStr();
   const plan = activePlan(bundle);
   const doses = dosesForDate(bundle.prescriptions, bundle.medicationLogs, today);
   const recorded = doses.filter((d) => d.status != null).length;
-
-  const setDose = useMutation({
-    mutationFn: async ({ dose, status }: { dose: DueDose; status: DoseStatus | null }) => {
-      if (status == null) {
-        if (!dose.logId) return;
-        const { error } = await supabase.from("medication_logs").delete().eq("id", dose.logId);
-        if (error) throw new Error("The entry could not be removed.");
-        return;
-      }
-      const { error } = await supabase.from("medication_logs").upsert(
-        {
-          patient_id: me.id,
-          prescription_id: dose.prescriptionId,
-          log_date: today,
-          scheduled_time: dose.time,
-          status,
-          logged_at: new Date().toISOString(),
-        },
-        { onConflict: "prescription_id,log_date,scheduled_time" },
-      );
-      if (error) throw new Error("The dose could not be saved. Please try again.");
-    },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["bundle", me.id] }),
-    onError: (e) => toast.error(e.message),
-  });
+  const items = buildTimetable({ plan, settings, doses, mealsToday: bundle.mealLogs.filter((m) => m.log_date === today) });
+  const soon = upcomingDoses(items, hhmm(new Date()));
+  const setDose = useSetDose(me.id);
 
   return (
     <div className="space-y-6">
@@ -81,55 +65,77 @@ function PatientToday() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Today's doses</CardTitle>
+          <CardTitle className="text-lg">Today's timetable</CardTitle>
           <CardDescription>
             {doses.length === 0
               ? "No medicines are scheduled for today."
-              : `${recorded} of ${doses.length} recorded. Mark each dose so your doctor can see how the plan is going.`}
+              : `${recorded} of ${doses.length} doses recorded. Mark each dose so your doctor can see how the plan is going.`}
+            {soon.length > 0 && ` Coming up within the hour: ${soon.map((s) => `${s.title} at ${s.time}`).join(", ")}.`}
           </CardDescription>
         </CardHeader>
-        {doses.length > 0 && (
-          <CardContent>
-            <div className="divide-y">
-              {doses.map((d) => (
-                <div
-                  key={d.key}
-                  role="group"
-                  aria-label={`${d.medication} ${d.dosage} at ${d.time}`}
+        <CardContent>
+          <ol className="divide-y">
+            {items.map((item) => {
+              const Icon = ICON[item.kind];
+              const d = item.dose;
+              return (
+                <li
+                  key={item.key}
+                  {...(d ? { role: "group", "aria-label": `${d.medication} ${d.dosage} at ${d.time}` } : {})}
                   className="flex flex-wrap items-center justify-between gap-3 py-3"
                 >
-                  <div className="min-w-0">
-                    <p className="font-medium">
-                      <span className="mr-2 font-mono text-sm text-muted-foreground">{d.time}</span>
-                      {d.medication} {d.dosage}
-                    </p>
-                    {d.instructions && <p className="text-sm text-muted-foreground">{d.instructions}</p>}
+                  <div className="flex min-w-0 items-start gap-3">
+                    <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                    <div className="min-w-0">
+                      <p className="font-medium">
+                        <span className="mr-2 font-mono text-sm text-muted-foreground">{item.time}</span>
+                        {item.title}
+                      </p>
+                      {item.detail && <p className="text-sm text-muted-foreground">{item.detail}</p>}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <DoseBadge status={d.status} />
-                    {CHOICES.map((c) => (
-                      <Button
-                        key={c.status}
-                        size="sm"
-                        variant={d.status === c.status ? "default" : "outline"}
-                        aria-pressed={d.status === c.status}
-                        disabled={setDose.isPending}
-                        onClick={() => setDose.mutate({ dose: d, status: c.status })}
-                      >
-                        {c.label}
+                  {d && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <DoseBadge status={d.status} />
+                      {CHOICES.map((c) => (
+                        <Button
+                          key={c.status}
+                          size="sm"
+                          variant={d.status === c.status ? "default" : "outline"}
+                          aria-pressed={d.status === c.status}
+                          disabled={setDose.isPending}
+                          onClick={() => setDose.mutate({ dose: d, status: c.status, date: today })}
+                        >
+                          {c.label}
+                        </Button>
+                      ))}
+                      {d.status != null && (
+                        <Button size="sm" variant="ghost" disabled={setDose.isPending} onClick={() => setDose.mutate({ dose: d, status: null, date: today })}>
+                          Clear
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                  {item.kind === "meal" &&
+                    (item.done ? (
+                      <Badge variant="secondary">Logged</Badge>
+                    ) : (
+                      <Button asChild size="sm" variant="outline">
+                        <Link to="/patient/nutrition">Log meal</Link>
                       </Button>
                     ))}
-                    {d.status != null && (
-                      <Button size="sm" variant="ghost" disabled={setDose.isPending} onClick={() => setDose.mutate({ dose: d, status: null })}>
-                        Clear
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        )}
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Wake and sleep times are your own; change them and your reminders in{" "}
+            <Link to="/patient/settings" className="text-primary underline-offset-4 hover:underline">
+              Settings
+            </Link>
+            .
+          </p>
+        </CardContent>
       </Card>
 
       <WeightCard patientId={me.id} />

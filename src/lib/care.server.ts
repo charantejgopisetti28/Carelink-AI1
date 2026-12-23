@@ -187,6 +187,10 @@ export function demoCarePlan(patientId: string, doctorId: string, today: string)
     target_spo2_min: 94,
     target_sleep_hours_min: 7,
     target_steps_min: 6000,
+    breakfast_time: "08:00",
+    lunch_time: "13:00",
+    snack_time: "17:00",
+    dinner_time: "20:00",
     start_date: addDays(today, -13),
     follow_up_date: addDays(today, 14),
     status: "active",
@@ -196,9 +200,9 @@ export function demoCarePlan(patientId: string, doctorId: string, today: string)
 export function demoPrescriptions(patientId: string, carePlanId: string, today: string): TablesInsert<"prescriptions">[] {
   const start = addDays(today, -13);
   return [
-    { patient_id: patientId, care_plan_id: carePlanId, medication_name: "Metformin", dosage: "500 mg", schedule_times: ["08:00", "20:00"], instructions: "With meals", start_date: start },
-    { patient_id: patientId, care_plan_id: carePlanId, medication_name: "Amlodipine", dosage: "5 mg", schedule_times: ["09:00"], instructions: "Same time every morning", start_date: start },
-    { patient_id: patientId, care_plan_id: carePlanId, medication_name: "Atorvastatin", dosage: "10 mg", schedule_times: ["21:00"], instructions: "At bedtime", start_date: start },
+    { patient_id: patientId, care_plan_id: carePlanId, medication_name: "Metformin", dosage: "500 mg", schedule_times: ["08:00", "20:00"], frequency: "Twice a day", food_timing: "with_food", instructions: "", start_date: start },
+    { patient_id: patientId, care_plan_id: carePlanId, medication_name: "Amlodipine", dosage: "5 mg", schedule_times: ["09:00"], frequency: "Once a day", food_timing: "any", instructions: "Same time every morning", start_date: start },
+    { patient_id: patientId, care_plan_id: carePlanId, medication_name: "Atorvastatin", dosage: "10 mg", schedule_times: ["21:00"], frequency: "Once a day", food_timing: "after_food", instructions: "At bedtime", start_date: start },
   ];
 }
 

@@ -20,10 +20,10 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthenticatedLayout() {
-  const { role, email } = Route.useRouteContext();
+  const { role, email, userId } = Route.useRouteContext();
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader role={role} email={email} />
+      <AppHeader role={role} email={email} userId={userId} />
       <main className="mx-auto max-w-6xl px-4 py-6">
         <Outlet />
       </main>
